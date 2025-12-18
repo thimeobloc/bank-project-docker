@@ -1,0 +1,40 @@
+version: '3.9'
+
+# Definition of the banking application services
+
+services:
+
+  # Backend Service: Python / FastAPI API
+
+  backend:
+    image: thimeooza/back-api-bankproject:latest  # Docker image for the backend
+    container_name: bank_back                        # Container name
+    ports:
+      - "8000:8000"                                 # Expose backend on host port 8000
+    environment:
+      PYTHONUNBUFFERED: 1                           # Ensures logs are printed in real-time (no buffering)
+      PYTHONDONTWRITEBYTECODE: 1                    # Prevents generation of .pyc files
+    networks:
+      - bank_network                                # Connect to the private application network
+
+
+  # Frontend Service: React Application
+
+  frontend:
+    image: thimeooza/front-api-bankproject:latest  # Docker image for the frontend
+    container_name: bank_front                        # Container name
+    ports:
+      - "8080:80"                                   # Expose frontend on host port 8080
+    networks:
+      - bank_network                                # Connect to the private application network
+    depends_on:
+      - backend                                     # Ensure backend starts before frontend
+    environment:
+      API_URL: "http://backend:8000"               # Internal URL to communicate with backend via Docker network
+
+
+# Definition of the private network for containers
+
+networks:
+  bank_network:
+    driver: bridge                                  # Isolated network for internal communication
